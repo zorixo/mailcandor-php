@@ -13,14 +13,20 @@ use GuzzleHttp\Exception\RequestException;
  */
 class Client
 {
-    public readonly Resource $emails;
-    public readonly Resource $batch;
-    public readonly Resource $domains;
+    public readonly Resources\Emails $emails;
+    public readonly Resources\Batch $batch;
+    public readonly Resources\Domains $domains;
     public readonly Resource $apiKeys;
-    public readonly Resource $webhooks;
-    public readonly Resource $receiving;
+    public readonly Resources\Webhooks $webhooks;
+    public readonly Resources\Receiving $receiving;
     public readonly Resource $suppressions;
-    public readonly Resource $reviews;
+    public readonly Resources\Reviews $reviews;
+    public readonly Resource $audiences;
+    public readonly Resources\Contacts $contacts;
+    public readonly Resource $topics;
+    public readonly Resources\Broadcasts $broadcasts;
+    public readonly Resource $templates;
+    public readonly Resource $auditEvents;
 
     private ClientInterface $http;
 
@@ -33,16 +39,22 @@ class Client
         $this->http = $http ?? new Http([
             'base_uri' => rtrim($baseUrl, '/').'/',
             'timeout' => $timeout,
-            'headers' => ['Authorization' => "Bearer {$apiKey}", 'Accept' => 'application/json', 'User-Agent' => 'mailcandor-php/0.1.0'],
+            'headers' => ['Authorization' => "Bearer {$apiKey}", 'Accept' => 'application/json', 'User-Agent' => 'mailcandor-php/1.0.0'],
         ]);
-        $this->emails = new Resource($this, 'emails');
-        $this->batch = new Resource($this, 'batch');
-        $this->domains = new Resource($this, 'domains');
+        $this->emails = new Resources\Emails($this, 'emails');
+        $this->batch = new Resources\Batch($this, 'batch');
+        $this->domains = new Resources\Domains($this, 'domains');
         $this->apiKeys = new Resource($this, 'api-keys');
-        $this->webhooks = new Resource($this, 'webhooks');
-        $this->receiving = new Resource($this, 'receiving');
+        $this->webhooks = new Resources\Webhooks($this, 'webhooks');
+        $this->receiving = new Resources\Receiving($this, 'emails/receiving');
         $this->suppressions = new Resource($this, 'suppressions');
-        $this->reviews = new Resource($this, 'reviews');
+        $this->reviews = new Resources\Reviews($this, 'reviews');
+        $this->audiences = new Resource($this, 'audiences');
+        $this->contacts = new Resources\Contacts($this);
+        $this->topics = new Resource($this, 'topics');
+        $this->broadcasts = new Resources\Broadcasts($this, 'broadcasts');
+        $this->templates = new Resource($this, 'templates');
+        $this->auditEvents = new Resource($this, 'audit-events');
     }
 
     /** @return array<string, mixed> */
@@ -66,7 +78,7 @@ class Client
     {
         $options = ['query' => array_filter($query, fn ($v) => $v !== null)];
         if ($body !== null) {
-            $options['json'] = $body;
+            $options['json'] = $body === [] ? new \stdClass : $body;
         }
         if ($idempotencyKey !== null) {
             $options['headers'] = ['Idempotency-Key' => $idempotencyKey];

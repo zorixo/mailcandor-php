@@ -23,7 +23,21 @@ $email = $mailcandor->emails->send([
 
 Errors throw `Mailcandor\MailcandorException` with `->type`, `->field` and `->status`.
 
-Areas: `emails` (send, get, list, update, cancel, check), `batch` (send), `domains` (create, list, get, verify, health), `apiKeys` (create, list), `receiving` (list, get, attachments, attachment), `webhooks` (create, list, get, update, remove, rotateSecret, messages, attempts, replay), `suppressions`, `reviews`, `whoami()`, `usage()`.
+Areas: `emails` (send, get, list, update, cancel, check), `batch` (send), `domains` (create, list, get, verify, health, remove), `apiKeys` (create, list, remove), `receiving` (list, get, attachments, attachment), `webhooks` (create, list, get, update, remove, rotateSecret, messages, attempts, replay), `audiences` (create, list, get, remove), `topics` (create, list, get, update, remove), `contacts` (the same as topics, with the audience id first), `broadcasts` (also `send`), `templates`, `suppressions`, `reviews`, `auditEvents` (list), `whoami()`, `usage()`.
+
+## Broadcasts
+
+```php
+$audience = $mailcandor->audiences->create(['name' => 'Newsletter']);
+$mailcandor->contacts->create($audience['id'], ['email' => 'sam@example.com', 'first_name' => 'Sam']);
+$draft = $mailcandor->broadcasts->create([
+    'audience_id' => $audience['id'],
+    'from' => 'Acme <news@acme.com>',
+    'subject' => 'Hi {{{FIRST_NAME|there}}}',
+    'html' => '<p>News.</p><a href="{{{UNSUBSCRIBE_URL}}}">Unsubscribe</a>',
+]);
+$mailcandor->broadcasts->send($draft['id']); // or ['scheduled_at' => 'in 2 hours']
+```
 
 ## Laravel
 
@@ -49,6 +63,8 @@ Every Mailable and Notification then goes out through the Mailcandor API, with c
 ```php
 $event = Mailcandor\Webhook::verify($request->getContent(), $request->headers->all(), env('MAILCANDOR_WEBHOOK_SECRET'));
 ```
+
+Full API reference: [docs.mailcandor.com](https://docs.mailcandor.com).
 
 ## Development
 

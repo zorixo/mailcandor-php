@@ -73,6 +73,17 @@ class ClientTest extends TestCase
         $this->assertSame('/v1/emails/e9/cancel', $this->history[2]['request']->getUri()->getPath());
     }
 
+    public function test_contacts_and_broadcasts(): void
+    {
+        $mc = $this->client(new Response(200, [], '{}'), new Response(202, [], '{}'));
+        $mc->contacts->update('a1', 'jo+x@b.test', ['first_name' => 'Jo']);
+        $mc->broadcasts->send('b1');
+
+        $this->assertSame('PATCH', $this->history[0]['request']->getMethod());
+        $this->assertSame('/v1/audiences/a1/contacts/jo%2Bx%40b.test', $this->history[0]['request']->getUri()->getPath());
+        $this->assertSame('{}', (string) $this->history[1]['request']->getBody());
+    }
+
     public function test_webhook_verify_accepts_valid_and_rejects_tampered(): void
     {
         $secret = 'mcws_'.base64_encode(str_repeat('k', 32));

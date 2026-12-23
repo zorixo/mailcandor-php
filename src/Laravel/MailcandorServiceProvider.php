@@ -15,8 +15,12 @@ class MailcandorServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Read .env here, not in the closure: env() returns null at runtime once config is cached.
+        if (! $this->app->configurationIsCached() && ! config('services.mailcandor.key')) {
+            config(['services.mailcandor.key' => env('MAILCANDOR_API_KEY')]);
+        }
         $this->app->singleton(Client::class, fn () => new Client(
-            (string) (config('services.mailcandor.key') ?: env('MAILCANDOR_API_KEY')),
+            config('services.mailcandor.key'),
             (string) (config('services.mailcandor.base_url') ?: 'https://api.mailcandor.com/v1'),
         ));
     }
